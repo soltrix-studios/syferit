@@ -26,7 +26,7 @@ Works out-of-the-box with **any compiler** (MSVC, GCC, Clang, `rustc`, Android N
 
 ```bash
 # Protect an entire native C/C++, Rust, or LLVM IR directory prior to compilation
-npx @syferit/cli protect ./src-native --out ./src-protected --profile security
+npx @syferit/cli protect ./src-native --out ./src-protected
 ```
 
 Or protect individual files directly:
@@ -39,12 +39,12 @@ npx @syferit/cli protect ./src/engine.cpp --out ./build/engine.protected.cpp
 npx @syferit/cli protect ./src/lib.rs --out ./build/lib.protected.rs
 
 # Protect a C# (.NET / Unity) source file
-syferit protect ./Assets/Scripts/LicenseManager.cs --out ./build/LicenseManager.cs --preset v2-quantum-rns
+syferit protect ./Assets/Scripts/LicenseManager.cs --out ./build/LicenseManager.cs --preset max
 
 # Protect Android (Kotlin / Java), iOS (Swift), or Flutter (Dart) source files
-syferit protect ./app/src/main/java/com/example/BillingGuard.kt --preset v2-quantum-rns
-syferit protect ./ios/App/EnclaveSigner.swift --preset v2-quantum-rns
-syferit protect ./lib/license_bloc.dart --preset v2-quantum-rns
+syferit protect ./app/src/main/java/com/example/BillingGuard.kt --preset max
+syferit protect ./ios/App/EnclaveSigner.swift --preset max
+syferit protect ./lib/license_bloc.dart --preset max
 
 # Protect an LLVM IR (.ll) module
 npx @syferit/cli protect ./build/module.ll --out ./build/module.protected.ll
@@ -87,18 +87,22 @@ npm install -D @syferit/llvm
 import fs from 'node:fs';
 import { protectNativeSource, protectLlvmIr } from '@syferit/llvm';
 
-// 1. Protect C/C++ or Rust source code
+// 1. Protect C/C++, Rust, C#, Kotlin, Java, Swift, or Dart source code
 const cppSource = fs.readFileSync('./src/core_engine.cpp', 'utf-8');
 const protectedCpp = protectNativeSource(cppSource, {
   targetLanguage: 'cpp',
-  domainProfile: 'security'
+  // stealth: true, // Optional Pro/Enterprise (`white-label` via `SYFERIT_LICENSE_KEY`)
+  sealing: {
+    expiresAt: '2027-12-31T23:59:59Z',
+    expectedLicenseHash: 'sha256-of-license-token'
+  }
 });
 fs.writeFileSync('./build/core_engine.cpp', protectedCpp.code);
 
 // 2. Or protect textual LLVM IR (.ll)
 const irSource = fs.readFileSync('./build/module.ll', 'utf-8');
 const protectedIr = protectLlvmIr(irSource, {
-  domainProfile: 'fintech'
+  // stealth: true // Optional Pro/Enterprise (`white-label` via `SYFERIT_LICENSE_KEY`)
 });
 fs.writeFileSync('./build/module.protected.ll', protectedIr.code);
 ```
@@ -107,7 +111,8 @@ fs.writeFileSync('./build/module.protected.ll', protectedIr.code);
 
 ## 🔒 Key Defensive Capabilities
 
-* **Load-Bearing Statutory Attestation:** Embeds compiler-retained legal attestation markers directly into the binary's read-only data segment (`.rodata` / `.rdata`) so they cannot be stripped by linker dead-code elimination.
-* **Anti-Tamper Execution Coupling:** Binds runtime execution state directly to the integrity of the protected module. Tampering with or patching out attestation data causes downstream calculations to fail deterministically.
-* **Decompiler & Symbolic Execution Hardening:** Restructures arithmetic and control-flow paths to resist automated simplification in Ghidra, IDA Pro, and symbolic execution engines.
-* **Cross-Reference (XREF) Shielding:** Protects sensitive string literals and numeric constants so static `strings` scans and decompiler cross-reference graphs cannot locate critical business logic.
+* **Inside-Function AST Span Targeting (v2.2.0):** Restricts string and integer transformations strictly to valid function bodies so namespace/class declarations and adjacent multi-string expressions compile cleanly across MSVC/Roslyn (`csc`), GCC, Clang, `rustc`, `javac`, `kotlinc`, `swiftc`, and `dart`.
+* **Optimizer-Resistant Volatile Barriers & 5-Variable MBA (v2.2.0):** Eliminates statically foldable arithmetic tautologies (`sub %x, %x`, `_arx - _arx`) in favor of key-coupled 5-variable Mixed Boolean-Arithmetic identities, compiler `volatile` memory/register barriers, and encrypted hex byte arrays.
+* **Cross-Language Stealth & Offline Sealing (v2.2.0):** Supports `stealth: true` (`--stealth`) and `sealing` expiration/license enforcement consistently across LLVM IR and every supported native and managed language target.
+* **Load-Bearing Statutory Attestation:** Optionally embeds compiler-retained legal attestation markers directly into read-only data segments so they resist dead-code elimination.
+* **Cross-Reference (XREF) Shielding:** Protects sensitive string literals and numeric constants so static `strings` scans and decompiler cross-reference graphs in Ghidra, IDA Pro, ILSpy, and JADX cannot locate critical business logic.

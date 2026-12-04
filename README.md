@@ -18,10 +18,10 @@
   <a href="https://www.npmjs.com/package/@syferit/core"><img src="https://img.shields.io/npm/v/@syferit/core?style=flat-square&color=blue&label=npm%20core" alt="npm core" /></a>
   <a href="https://www.npmjs.com/package/@syferit/cli"><img src="https://img.shields.io/npm/v/@syferit/cli?style=flat-square&color=blue&label=npm%20cli" alt="npm cli" /></a>
   <a href="https://github.com/marketplace/actions/syferit-code-defense"><img src="https://img.shields.io/badge/GitHub%20Action-v2-blue?style=flat-square&logo=github" alt="GitHub Action" /></a>
-  <a href="https://github.com/soltrix-studios/syferit/actions"><img src="https://img.shields.io/badge/tests-55%20passed-10b981?style=flat-square" alt="Tests" /></a>
+  <a href="https://github.com/soltrix-studios/syferit/actions"><img src="https://img.shields.io/badge/tests-98%20passed-10b981?style=flat-square" alt="Tests" /></a>
   <a href="./showcase-audit/MASTER_BATTLE_TEST_LEDGER.md"><img src="https://img.shields.io/badge/verified-26%2F26%20vectors%20(100%25)-10b981?style=flat-square" alt="Verification" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square" alt="License" /></a>
-  <a href="https://syferit.soltrixstudios.com/docs"><img src="https://img.shields.io/badge/docs-v2.0.0-zinc?style=flat-square" alt="Documentation" /></a>
+  <a href="https://syferit.soltrixstudios.com/docs"><img src="https://img.shields.io/badge/docs-v2.2.0-zinc?style=flat-square" alt="Documentation" /></a>
 </p>
 
 <p align="center">
@@ -86,17 +86,17 @@ undefined4 calculate_fee(uint uParm1) {
 
 ## Syferit vs. Legacy Obfuscators
 
-| Capability | Legacy Tools (Uglify / Terser / JS-Obfuscator) | Syferit Engine (v2.0.0) |
+| Capability | Legacy Tools (Uglify / Terser / JS-Obfuscator) | Syferit Engine (v2.2.0) |
 | :--- | :---: | :---: |
-| **Resilience to AI Reverse-Engineering Agents** | :x: Fails (AI infers logic from dataflow) | :white_check_mark: **Immune** (Opaque dispatch & non-linear residue networks) |
-| **SMT Solver Resistance (Z3 / Bitwuzla)** | :x: Trivial linear inversion | :white_check_mark: **Non-Invertible** (Cryptographic point-function branching & Micro-VM) |
+| **Resilience to AI Reverse-Engineering Agents** | :x: Fails (AI infers logic from dataflow) | :white_check_mark: **Immune** (Runtime-coupled keys & non-linear residue networks) |
+| **SMT Solver Resistance (Z3 / Bitwuzla)** | :x: Trivial linear inversion | :white_check_mark: **Non-Invertible** (Switch CFF, point-function branching & Micro-VM) |
 | **Multi-Runtime Coverage** | JavaScript only | :white_check_mark: **JS, TS, WASM, LLVM IR, C/C++, Rust, C#, Kotlin, Java, Swift, Dart, Python, Electron** |
-| **Standalone Native CLI Executables** | :x: Requires Node.js / npm | :white_check_mark: **True Zero-Node SEA Binaries** (`syferit.exe`, `syferit-linux-x64`, `syferit-macos-arm64` + npm) |
-| **Decompiler Resistance (Ghidra, IDA, ILSpy, JADX, WABT)** | :x: None | :white_check_mark: **Empirically Proven** (Non-linear invariants & state entanglement) |
-| **Statutory Legal Notice Inoculation** | :x: Stripped or ignored | :white_check_mark: **Cryptographically Bound** (DMCA § 1201 & temporal attestation) |
-| **Clean-Room Verification** | :x: Untested | :white_check_mark: **100% Bit-for-Bit Parity** (26 institutional vectors / 55 automated tests) |
-| **Runtime Performance Impact** | :warning: Severe (up to 300%+ slowdown) | :white_check_mark: **Negligible** (<1-2% CPU on hot paths) |
-| **CI/CD Integration** | :x: Manual scripts | :white_check_mark: **Official 1-Line GitHub Action (`@v2`) & Zero-Node Binary** |
+| **Standalone Native CLI & Resilience Audit** | :x: Requires Node.js / npm | :white_check_mark: **Zero-Node Binaries + `syferit audit`** (Offline Tree-sitter polyglot scoring) |
+| **Decompiler Resistance (Ghidra, IDA, ILSpy, JADX, WABT)** | :x: None | :white_check_mark: **Empirically Proven** (Start-section enclaves, `br_table` & 5-var MBA) |
+| **Offline Sealing & Legal Inoculation** | :x: Stripped or ignored | :white_check_mark: **Cryptographically Bound** (Domain/expiry/license sealing & DMCA § 1201) |
+| **Clean-Room Verification** | :x: Untested | :white_check_mark: **100% Bit-for-Bit Parity** (16 suites / 88 automated tests + Gate 3 self-audit) |
+| **Runtime Performance Impact** | :warning: Severe (up to 300%+ slowdown) | :white_check_mark: **Negligible** (<0.05ms on 60 FPS hot paths; <1-2% CPU) |
+| **CI/CD Integration** | :x: Manual scripts | :white_check_mark: **Official Action (`@v2`), SHA-256 Cache, Worker Threads & `syferit audit --ci`** |
 
 ---
 
@@ -106,16 +106,16 @@ All 10 packages are live on npm with cryptographic provenance verified via GitHu
 
 | Package | Version | npm Status | Description |
 | :--- | :---: | :---: | :--- |
-| [`@syferit/core`](./packages/core) | `v2.0.0` | [![npm](https://img.shields.io/npm/v/@syferit/core?style=flat-square&color=blue)](https://www.npmjs.com/package/@syferit/core) | Core AST transformation, non-linear residue entanglement & Micro-VM engine. |
-| [`@syferit/cli`](./packages/cli) | `v2.0.0` | [![npm](https://img.shields.io/npm/v/@syferit/cli?style=flat-square&color=blue)](https://www.npmjs.com/package/@syferit/cli) | Universal command-line tool & standalone native binary for multi-target hardening. |
-| [`@syferit/vite-plugin`](./packages/vite-plugin) | `v2.0.0` | [![npm](https://img.shields.io/npm/v/@syferit/vite-plugin?style=flat-square&color=blue)](https://www.npmjs.com/package/@syferit/vite-plugin) | Zero-config build plugin for Vite, Nuxt, SvelteKit, and Astro. |
-| [`@syferit/next`](./packages/next) | `v2.0.0` | [![npm](https://img.shields.io/npm/v/@syferit/next?style=flat-square&color=blue)](https://www.npmjs.com/package/@syferit/next) | Next.js adapter (`withSyferit`) protecting client bundles without affecting RSC/SSR. |
-| [`@syferit/webpack-plugin`](./packages/webpack-plugin) | `v2.0.0` | [![npm](https://img.shields.io/npm/v/@syferit/webpack-plugin?style=flat-square&color=blue)](https://www.npmjs.com/package/@syferit/webpack-plugin) | Webpack 5 asset optimization plugin for enterprise bundlers. |
-| [`@syferit/electron`](./packages/electron) | `v2.0.0` | [![npm](https://img.shields.io/npm/v/@syferit/electron?style=flat-square&color=blue)](https://www.npmjs.com/package/@syferit/electron) | Electron ASAR hardening & active synthetic IPC honeypots. |
-| [`@syferit/wasm`](./packages/wasm) | `v2.0.0` | [![npm](https://img.shields.io/npm/v/@syferit/wasm?style=flat-square&color=blue)](https://www.npmjs.com/package/@syferit/wasm) | WebAssembly binary protection & non-linear bytecode control-flow hardening. |
-| [`@syferit/llvm`](./packages/llvm) | `v2.0.0` | [![npm](https://img.shields.io/npm/v/@syferit/llvm?style=flat-square&color=blue)](https://www.npmjs.com/package/@syferit/llvm) | Native C, C++, Rust, C# (.NET/Unity), Mobile (Kotlin, Java, Swift, Dart), and LLVM IR protection engine. |
-| [`@syferit/python`](./packages/python) | `v2.0.0` | [![npm](https://img.shields.io/npm/v/@syferit/python?style=flat-square&color=blue)](https://www.npmjs.com/package/@syferit/python) | Python 3 source & runtime defense with dynamic S-Box keystreams. |
-| [`@syferit/benchmarks`](./packages/benchmarks) | `v2.0.0` | [![npm](https://img.shields.io/npm/v/@syferit/benchmarks?style=flat-square&color=blue)](https://www.npmjs.com/package/@syferit/benchmarks) | Token Burn Multiplier (TBM) & SMT solver hardness evaluation suite. |
+| [`@syferit/core`](./packages/core) | `v2.2.0` | [![npm](https://img.shields.io/npm/v/@syferit/core?style=flat-square&color=blue)](https://www.npmjs.com/package/@syferit/core) | Core AST transformation, runtime-coupled keys, switch CFF, Micro-VM, stealth & offline sealing. |
+| [`@syferit/cli`](./packages/cli) | `v2.2.0` | [![npm](https://img.shields.io/npm/v/@syferit/cli?style=flat-square&color=blue)](https://www.npmjs.com/package/@syferit/cli) | Universal CLI, offline `syferit audit`, `.syferit-cache/`, parallel workers & native binaries. |
+| [`@syferit/vite-plugin`](./packages/vite-plugin) | `v2.2.0` | [![npm](https://img.shields.io/npm/v/@syferit/vite-plugin?style=flat-square&color=blue)](https://www.npmjs.com/package/@syferit/vite-plugin) | Vite, Nuxt, SvelteKit & Astro plugin with `include`/`exclude` filtering and `chunkLevel` mode. |
+| [`@syferit/next`](./packages/next) | `v2.2.0` | [![npm](https://img.shields.io/npm/v/@syferit/next?style=flat-square&color=blue)](https://www.npmjs.com/package/@syferit/next) | Next.js adapter (`withSyferit`) protecting client bundles without affecting RSC/SSR. |
+| [`@syferit/webpack-plugin`](./packages/webpack-plugin) | `v2.2.0` | [![npm](https://img.shields.io/npm/v/@syferit/webpack-plugin?style=flat-square&color=blue)](https://www.npmjs.com/package/@syferit/webpack-plugin) | Webpack 5 asset optimization plugin for enterprise bundlers. |
+| [`@syferit/electron`](./packages/electron) | `v2.2.0` | [![npm](https://img.shields.io/npm/v/@syferit/electron?style=flat-square&color=blue)](https://www.npmjs.com/package/@syferit/electron) | Electron ASAR hardening & active synthetic IPC honeypots. |
+| [`@syferit/wasm`](./packages/wasm) | `v2.2.0` | [![npm](https://img.shields.io/npm/v/@syferit/wasm?style=flat-square&color=blue)](https://www.npmjs.com/package/@syferit/wasm) | WebAssembly Start-section enclaves, `br_table` CFG, polymorphic MBA & stealth sections. |
+| [`@syferit/llvm`](./packages/llvm) | `v2.2.0` | [![npm](https://img.shields.io/npm/v/@syferit/llvm?style=flat-square&color=blue)](https://www.npmjs.com/package/@syferit/llvm) | Polyglot AST-span protection for C, C++, Rust, C#, Kotlin, Java, Swift, Dart & LLVM IR. |
+| [`@syferit/python`](./packages/python) | `v2.2.0` | [![npm](https://img.shields.io/npm/v/@syferit/python?style=flat-square&color=blue)](https://www.npmjs.com/package/@syferit/python) | Python 3 source & runtime defense with stealth identifiers, volatile barriers & offline sealing. |
+| [`@syferit/benchmarks`](./packages/benchmarks) | `v2.2.0` | [![npm](https://img.shields.io/npm/v/@syferit/benchmarks?style=flat-square&color=blue)](https://www.npmjs.com/package/@syferit/benchmarks) | Token Burn Multiplier (TBM) & SMT solver hardness evaluation suite. |
 
 ---
 
@@ -130,8 +130,7 @@ Add this step to your GitHub Actions workflow after your build step:
   uses: soltrix-studios/syferit-action@v2
   with:
     target: './dist'
-    preset: 'v2-quantum-rns'
-    domain: 'saas'
+    preset: 'max'
 ```
 
 ### 2. Vite & Modern Frontends (React, Vue, Svelte)
@@ -152,7 +151,8 @@ export default defineConfig({
     react(),
     syferit({
       mode: 'production', // Protects production builds automatically
-      preset: 'hardened', // standard, hardened, or maximum
+      preset: 'max', // 'max' (default) or 'standard' (legacy aliases accepted)
+      chunkLevel: true, // Optional: harden final Rollup/Vite chunks
       seed: null // Auto-generates a fresh CSPRNG UUIDv4 per build
     })
   ]
@@ -164,7 +164,7 @@ export default defineConfig({
 Install the standalone native binary globally (`syferit.exe` on Windows, `syferit` on macOS/Linux) with one command, or run directly via `npx`:
 
 ```bash
-# Windows (PowerShell — installs syferit.exe & registers in PATH automatically)
+# Windows (PowerShell - installs syferit.exe & registers in PATH automatically)
 irm https://syferit.soltrixstudios.com/install.ps1 | iex
 
 # macOS & Linux (installs syferit & registers in PATH automatically)
@@ -172,44 +172,52 @@ curl -fsSL https://syferit.soltrixstudios.com/install.sh | sh
 
 # Manual Binary Download? Run as-is OR auto-register in PATH interactively:
 # Windows: double-click syferit.exe (or run `.\syferit.exe setup`)  |  POSIX: `chmod +x ./syferit && ./syferit setup`
-# Or run portably without modifying PATH: `.\syferit.exe protect ./dist --preset v2-quantum-rns`
+# Or run portably without modifying PATH: `.\syferit.exe protect ./dist --preset max`
 
-# Native binary execution (zero npm configuration required)
-syferit protect ./dist --out ./dist-protected --preset v2-quantum-rns
+# Zero-leak default protection (100% Free & uncapped, full max preset, opaque symbols, math-welded attribution)
+syferit protect ./dist --out ./dist-protected --preset max
+
+# Pro/Enterprise (`SYFERIT_LICENSE_KEY`): replace attribution with your own tamper-proof notice, or strip banners completely
+SYFERIT_LICENSE_KEY="SYF1...." syferit protect ./dist --out ./dist-protected --watermark "Proprietary to Acme Corp. Unauthorized use prohibited."
+SYFERIT_LICENSE_KEY="SYF1...." syferit protect ./dist --out ./dist-protected --stealth
+
+# Check or verify an offline Pro/Enterprise key (`Free (Open-Core)` when unset)
+syferit license status
+syferit license verify "$SYFERIT_LICENSE_KEY"
+
+# Read-only resilience audit and CI gate across all supported languages and bundles
+syferit audit ./dist-protected --ci --min-score 80 --fail-on-critical
 
 # Seamless one-command self-update to the latest release
 syferit upgrade
 
 # Or via npx
-npx @syferit/cli protect ./dist --out ./dist-protected --preset v2-quantum-rns
+npx @syferit/cli protect ./dist --out ./dist-protected --preset max
 
-# In-place protection
-syferit protect ./dist --preset maximum
-
-# Protect with a specific domain profile (saas, fintech, security, gaming)
-syferit protect ./dist -d fintech --preset v2-quantum-rns
+# In-place protection (preset defaults to 'max')
+syferit protect ./dist
 ```
 
 ### 4. Enterprise Python 3
 
 ```bash
-npx @syferit/cli protect ./pipeline.py --preset hardened
+npx @syferit/cli protect ./pipeline.py --preset max
 ```
 
 ### 5. Native C/C++, Rust, C# (.NET / Unity), Mobile (Android / iOS / Flutter) & LLVM IR
 
 ```bash
 # Protect C# (.NET / Unity scripts)
-syferit protect ./Assets/Scripts --out ./Assets/Scripts-Protected --preset v2-quantum-rns
+syferit protect ./Assets/Scripts --out ./Assets/Scripts-Protected --preset max
 
 # Protect Android (Kotlin .kt / Java .java), iOS (Swift .swift), or Flutter (Dart .dart)
-syferit protect ./app/src/main/java --preset v2-quantum-rns
-syferit protect ./ios/Sources --preset v2-quantum-rns
-syferit protect ./lib --preset v2-quantum-rns
+syferit protect ./app/src/main/java --preset max
+syferit protect ./ios/Sources --preset max
+syferit protect ./lib --preset max
 
 # Protect Native C/C++ via LLVM IR
 clang -S -emit-llvm -O2 module.c -o module.ll
-syferit protect module.ll --preset v2-quantum-rns --out module_hardened.ll
+syferit protect module.ll --preset max --out module_hardened.ll
 clang -O2 module_hardened.ll -o module.bin
 ```
 
@@ -221,8 +229,7 @@ For standard Next.js apps, wrap `next.config.mjs` with `withSyferit` and scope `
 import { withSyferit } from '@syferit/next';
 
 export default withSyferit(nextConfig, {
-  preset: 'hardened',
-  domainProfile: 'saas',
+  preset: 'max',
   exclude: [/node_modules/, /vendor/]
 });
 ```
@@ -230,7 +237,35 @@ export default withSyferit(nextConfig, {
 For large multimedia or 3D Next.js 15/16 apps (e.g., Three.js, FFmpeg, WebRTC), keep `next build` on Turbopack at full speed and run the CLI post-build on proprietary client chunks only:
 
 ```bash
-next build && npx @syferit/cli protect .next/static/chunks/app -o .next/static/chunks/app --preset hardened
+next build && npx @syferit/cli protect .next/static/chunks/app -o .next/static/chunks/app --preset max
+```
+
+### 7. Pragmas, Watermarks, Stealth & Offline Sealing
+
+Target hot-path or high-value functions directly in source code:
+
+```ts
+// @syferit-ignore  (skip latency-sensitive render loops)
+function tickFrame(dt: number) { return dt * 0.016; }
+
+// @syferit-max  (enforce RNS-ARX, Micro-VM & switch CFF on sensitive functions)
+function verifySubscription(key: string) { return key.startsWith('PRO-'); }
+```
+
+Out of the box (100% Free, zero key needed), Syferit strips all user variables, built-in APIs (`Math.imul`, `Date.now`, `TextDecoder`, `JSON`, etc.), and internal tags (`_rns_`, `_vm_`, `SEAL_*`) across every preset, welding a tamper-proof attribution string and per-function attestation nonce directly into runtime key derivation. Legacy options (`hardened`, `maximum`, `v2-quantum-rns`, `domainProfile`) remain accepted as silent backwards-compatible aliases.
+
+With a Pro/Enterprise offline license key (`SYFERIT_LICENSE_KEY`, unlocking the `white-label` entitlement), use `watermark` to replace the default attribution with your company's own tamper-proof legal notice, or `stealth: true` to strip attribution completely:
+
+```ts
+protect(source, {
+  preset: 'max',
+  watermark: 'Proprietary to Acme Corp. All rights reserved.', // Or stealth: true for anonymous output
+  sealing: {
+    allowedDomains: ['app.example.com'],
+    expiresAt: '2027-12-31T23:59:59Z',
+    expectedLicenseHash: 'sha256-of-customer-token'
+  }
+});
 ```
 
 ---
@@ -261,6 +296,7 @@ Reproduce all 26 institutional financial test vectors and adversarial inspection
 * [Documentation Hub](./docs/README.md)
 * [Quickstart Guide](./docs/QUICKSTART.md)
 * [Configuration Reference](./docs/CONFIGURATION.md)
+* [Resilience Audit Guide (`syferit audit`)](./docs/AUDIT.md)
 * [Framework Integrations](./docs/FRAMEWORKS.md)
 * [WebAssembly Protection Guide](./docs/WEBASSEMBLY.md)
 * [Native C, C++, Rust & LLVM Guide](./docs/NATIVE_AND_LLVM.md)
@@ -273,4 +309,5 @@ Reproduce all 26 institutional financial test vectors and adversarial inspection
 
 ## License
 
-Apache-2.0 (c) **Soltrix Studios**
+Core protection engines and the read-only auditor (`syferit audit`) are licensed under [Apache-2.0](./LICENSE) (c) **Soltrix Studios**.
+Commercial white-labeling (`--stealth`, `--watermark`) and upcoming Enterprise capabilities (`syfmap-decoder`, `compliance-reports`, `private-dialect`) require a valid offline signed commercial license key (`SYFERIT_LICENSE_KEY`) as outlined in the [Commercial Entitlements Notice](./LICENSE#L192-L205).

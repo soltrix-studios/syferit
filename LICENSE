@@ -188,3 +188,18 @@
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+-------------------------------------------------------------------------------
+COMMERCIAL ENTITLEMENTS NOTICE (SOLTRIX STUDIOS)
+-------------------------------------------------------------------------------
+
+   All core protection engines (`max` and `standard` presets, RNS-ARX
+   entanglement, Micro-VM, switch CFF, API footprint stripping, offline sealing,
+   polyglot hardening) and the read-only resilience auditor (`syferit audit`)
+   are provided free and uncapped under the Apache License, Version 2.0 above.
+
+   Commercial Pro and Enterprise features, including attribution removal and
+   custom math-welded watermarks (`--stealth`, `--watermark`) and future
+   Enterprise capabilities (`syfmap-decoder`, `compliance-reports`,
+   `private-dialect`), require a valid offline signed commercial license key
+   (`SYFERIT_LICENSE_KEY`) issued by Soltrix Studios (syferit@soltrixstudios.com).

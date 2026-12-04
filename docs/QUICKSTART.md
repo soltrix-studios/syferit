@@ -100,10 +100,10 @@ Download `syferit.exe` (Windows) or `syferit` (macOS / Linux) directly from [Git
 Prefer not to touch your system `PATH` (e.g., portable USB drive or restricted CI runner)? Run the downloaded binary directly from its folder:
 ```bash
 # Windows (from your Downloads or tools folder)
-.\syferit.exe protect ./dist --out ./dist-protected --preset v2-quantum-rns
+.\syferit.exe protect ./dist --out ./dist-protected --preset max
 
 # macOS & Linux
-chmod +x ./syferit && ./syferit protect ./dist --out ./dist-protected --preset v2-quantum-rns
+chmod +x ./syferit && ./syferit protect ./dist --out ./dist-protected --preset max
 ```
 
 #### Option D: Manual System `PATH` Registration
@@ -144,7 +144,18 @@ syferit init
 syferit protect ./src --dry-run
 
 # 3. Exclude vendor scripts or minified third-party libraries explicitly
-syferit protect ./src --out ./dist-protected -e vendor "*.min.js" --preset v2-quantum-rns
+syferit protect ./src --out ./dist-protected -e vendor "*.min.js" --preset max
+
+# 4. Pro/Enterprise (`SYFERIT_LICENSE_KEY`): remove attribution banners (--stealth) or embed your own tamper-proof notice (--watermark)
+SYFERIT_LICENSE_KEY="SYF1...." syferit protect ./src --out ./dist-protected --stealth
+SYFERIT_LICENSE_KEY="SYF1...." syferit protect ./src --out ./dist-protected --watermark "Proprietary to Acme Corp. All rights reserved."
+
+# Check or verify your offline license status at any time
+syferit license status
+syferit license verify "$SYFERIT_LICENSE_KEY"
+
+# 5. Audit protected output offline for resilience and leaked secrets
+syferit audit ./dist-protected --ci --min-score 80 --fail-on-critical
 ```
 
 ### Cryptographic Binary Verification (`SHA256SUMS.txt`) & Offline Privacy
@@ -163,31 +174,26 @@ syferit protect ./src --out ./dist-protected -e vendor "*.min.js" --preset v2-qu
 ### Output to a New Directory (Recommended)
 
 ```bash
-# Run via standalone native binary (Windows syferit.exe / Linux & macOS syferit)
-syferit protect ./dist --out ./dist-protected --preset v2-quantum-rns
+# Run via standalone native binary (Windows syferit.exe / Linux & macOS syferit; defaults to 'max')
+syferit protect ./dist --out ./dist-protected
 
 # Or run via npx
-npx @syferit/cli protect ./dist --out ./dist-protected --preset v2-quantum-rns
+npx @syferit/cli protect ./dist --out ./dist-protected --preset max
 
 # Target flag syntax
-npx @syferit/cli protect -t ./dist -o ./dist-protected --preset maximum
+npx @syferit/cli protect -t ./dist -o ./dist-protected --preset max
 ```
 
 ### In-Place Protection
 
 ```bash
-# Overwrite in-place with maximum defense preset
-npx @syferit/cli protect ./dist --preset maximum
+# Overwrite in-place with full max defense preset (default)
+npx @syferit/cli protect ./dist
 ```
 
-### Using with Specific Domain Profiles
+### Legacy Options & Backwards Compatibility
 
-Tailor the protection vocabulary to match your industry vertical:
-
-```bash
-# Available profiles: saas, fintech, security, gaming (-d or --domain / -p or --profile)
-npx @syferit/cli protect ./dist -d fintech --preset hardened
-```
+Syferit v2.2 strips readable identifiers and built-in API landmarks by default, so specifying a domain profile is no longer needed. Legacy preset names (`hardened`, `maximum`, `v2-quantum-rns`) and `-d/--domain/-p/--profile` flags (`saas`, `fintech`, `security`, `gaming`) remain accepted as silent backwards-compatible aliases so existing CI scripts keep working unchanged.
 
 ---
 
@@ -218,10 +224,10 @@ Protect Python backend/AI services or native C++/Rust modules directly from the 
 
 ```bash
 # Protect a Python 3 project before packaging or containerization
-npx @syferit/cli protect ./app --out ./dist-app --profile saas
+npx @syferit/cli protect ./app --out ./dist-app
 
 # Protect native C/C++ or Rust source files prior to compilation
-npx @syferit/cli protect ./src-native --out ./build/src-protected --profile security
+npx @syferit/cli protect ./src-native --out ./build/src-protected
 ```
 
 For full details, see the [Python 3 Protection Guide](./PYTHON.md) and [Native C, C++, Rust & LLVM Guide](./NATIVE_AND_LLVM.md).

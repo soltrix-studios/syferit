@@ -7,7 +7,7 @@
 <h1 align="center">@syferit/webpack-plugin</h1>
 
 <p align="center">
-  <strong>Webpack 5 Asset Hardening &amp; Optimization Compiler Pass (v2.0.0)</strong><br>
+  <strong>Webpack 5 Asset Hardening &amp; Optimization Compiler Pass (v2.2.0)</strong><br>
   <em>&ldquo;Don&apos;t Just Ship it. Syferit.&rdquo;</em>
 </p>
 
@@ -31,8 +31,7 @@ module.exports = {
   mode: 'production',
   plugins: [
     new SyferitWebpackPlugin({
-      preset: 'v2-quantum-rns',
-      domainProfile: 'security'
+      preset: 'max'
     })
   ]
 };

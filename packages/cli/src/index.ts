@@ -1,10 +1,44 @@
 // [Protected by Soltrix Studios | Syferit Code Defense Engine | https://syferit.soltrixstudios.com]
 import fs from 'node:fs';
 import path from 'node:path';
-import { protect, type SyferitOptions } from '@syferit/core';
+import os from 'node:os';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+import {
+  protect,
+  getLicenseStatus,
+  verifyLicenseKey,
+  hasEntitlement,
+  requireEntitlement,
+  resolveLicenseKey,
+  SyferitLicenseError,
+  type SyferitOptions,
+  type SyferitTier,
+  type SyferitEntitlement,
+  type SyferitLicensePayload,
+  type SyferitLicenseVerificationResult,
+  type SyferitLicenseFailureReason,
+  type SyferitLicenseErrorCode
+} from '@syferit/core';
 import { protectWasm } from '@syferit/wasm';
 import { protectLlvmIr, protectNativeSource } from '@syferit/llvm';
 import { protectPython } from '@syferit/python';
+
+export {
+  getLicenseStatus,
+  verifyLicenseKey,
+  hasEntitlement,
+  requireEntitlement,
+  resolveLicenseKey,
+  SyferitLicenseError,
+  type SyferitTier,
+  type SyferitEntitlement,
+  type SyferitLicensePayload,
+  type SyferitLicenseVerificationResult,
+  type SyferitLicenseFailureReason,
+  type SyferitLicenseErrorCode
+};
 
 
 export interface CliProtectOptions extends SyferitOptions {
@@ -13,6 +47,9 @@ export interface CliProtectOptions extends SyferitOptions {
   quiet?: boolean;
   exclude?: string[];
   dryRun?: boolean;
+  cache?: boolean;
+  cacheDir?: string;
+  parallel?: boolean;
 }
 
 export interface SyferitConfigFile {
@@ -21,13 +58,17 @@ export interface SyferitConfigFile {
   preset?: SyferitOptions['preset'];
   domainProfile?: SyferitOptions['domainProfile'];
   seed?: SyferitOptions['seed'];
+  stealth?: boolean;
+  watermark?: string;
   exclude?: string[];
   quiet?: boolean;
+  cache?: boolean;
 }
 
 export const DEFAULT_IGNORED_DIRS = new Set([
   'node_modules',
   '.git',
+  '.syferit-cache',
   '.next',
   '.nuxt',
   '.svelte-kit',
@@ -121,11 +162,12 @@ export const SYFERIT_TERMINAL_ARTWORK = `
 `;
 
 export function printSyferitBanner(options?: SyferitOptions): void {
-  const preset = (options?.preset ?? 'v2-quantum-rns').padEnd(16, ' ');
-  const profile = (options?.domainProfile ?? 'saas').padEnd(10, ' ');
+  const rawPreset = options?.preset ?? 'max';
+  const preset = (rawPreset === 'standard' ? 'standard' : 'max').padEnd(16, ' ');
+  const profile = (options?.domainProfile ?? 'auto').padEnd(10, ' ');
   console.log(SYFERIT_TERMINAL_ARTWORK);
   console.log('  ╔═══════════════════════════════════════════════════════════════════════════╗');
-  console.log('  ║  SYFERIT v2.1.1 — Symbolic Feistel & Residue Integrity Transformer        ║');
+  console.log('  ║  SYFERIT v2.2.0 - Symbolic Feistel & Residue Integrity Transformer        ║');
   console.log('  ║  "Don\'t Just Ship it. Syferit."  │  Soltrix Studios Code Defense Engine   ║');
   console.log('  ╠═══════════════════════════════════════════════════════════════════════════╣');
   console.log(`  ║  ▸ Preset  : ${preset}    │  ▸ Profile : ${profile}                ║`);
@@ -147,9 +189,61 @@ function getTargetLabel(filePath: string): string {
   return 'JS/TS ';
 }
 
-export function protectFile(filePath: string, outPath?: string, options?: CliProtectOptions): { transformed: boolean } {
+function computeFileCacheKey(filePath: string, rawBytes: Uint8Array, options?: CliProtectOptions): string {
+  const h = crypto.createHash('sha256');
+  h.update('syferit-v2.2.0|');
+  h.update(path.extname(filePath).toLowerCase());
+  h.update('|');
+  h.update(
+    JSON.stringify({
+      preset: options?.preset === 'standard' ? 'standard' : 'max',
+      domainProfile: options?.domainProfile ?? 'saas',
+      seed: options?.seed ?? null,
+      stealth: options?.stealth ?? false,
+      watermark: options?.watermark ?? null,
+      controlFlowFlattening: options?.controlFlowFlattening ?? true,
+      dynamicDispatch: options?.dynamicDispatch ?? true,
+      sealing: options?.sealing ?? null
+    })
+  );
+  h.update('|');
+  h.update(rawBytes);
+  return h.digest('hex');
+}
+
+export function protectFile(
+  filePath: string,
+  outPath?: string,
+  options?: CliProtectOptions
+): { transformed: boolean; cached?: boolean } {
   if (options?.dryRun) {
     return { transformed: false };
+  }
+
+  const destination = outPath || filePath;
+  const destDir = path.dirname(destination);
+  if (!fs.existsSync(destDir)) {
+    fs.mkdirSync(destDir, { recursive: true });
+  }
+
+  const useCache = Boolean(options?.cache);
+  let cacheDataPath = '';
+  let cacheMetaPath = '';
+  if (useCache) {
+    const rawBuf = fs.readFileSync(filePath);
+    const key = computeFileCacheKey(filePath, rawBuf, options);
+    const cacheDir = options?.cacheDir || path.join(path.dirname(filePath), '.syferit-cache');
+    cacheDataPath = path.join(cacheDir, `${key}.bin`);
+    cacheMetaPath = path.join(cacheDir, `${key}.meta.json`);
+    if (fs.existsSync(cacheDataPath) && fs.existsSync(cacheMetaPath)) {
+      try {
+        const meta = JSON.parse(fs.readFileSync(cacheMetaPath, 'utf-8')) as { transformed: boolean };
+        const cachedBytes = fs.readFileSync(cacheDataPath);
+        fs.writeFileSync(destination, cachedBytes);
+        return { transformed: Boolean(meta.transformed), cached: true };
+      } catch {
+      }
+    }
   }
 
   const isWasm = filePath.endsWith('.wasm');
@@ -163,30 +257,25 @@ export function protectFile(filePath: string, outPath?: string, options?: CliPro
   const isCCpp = /\.(c|cpp|cc|cxx|m|mm)$/i.test(filePath);
   const isPython = filePath.endsWith('.py');
 
-  const destination = outPath || filePath;
-  const destDir = path.dirname(destination);
-  if (!fs.existsSync(destDir)) {
-    fs.mkdirSync(destDir, { recursive: true });
-  }
+  let outBytes: Buffer | string;
+  let transformed = false;
 
   if (isWasm) {
     const wasmBytes = fs.readFileSync(filePath);
     const result = protectWasm(new Uint8Array(wasmBytes), {
       seed: options?.seed,
-      domainProfile: options?.domainProfile
+      domainProfile: options?.domainProfile,
+      stealth: options?.stealth,
+      licenseKey: options?.licenseKey
     });
-    fs.writeFileSync(destination, result.binary);
-    return { transformed: result.sectionsProtected > 0 };
-  }
-
-  if (isLlvmIr) {
+    outBytes = Buffer.from(result.binary);
+    transformed = result.sectionsProtected > 0;
+  } else if (isLlvmIr) {
     const irCode = fs.readFileSync(filePath, 'utf-8');
     const result = protectLlvmIr(irCode, options);
-    fs.writeFileSync(destination, result.code, 'utf-8');
-    return { transformed: result.transformedCount > 0 };
-  }
-
-  if (isRust || isCSharp || isKotlin || isJava || isSwift || isDart || isCCpp) {
+    outBytes = result.code;
+    transformed = result.transformedCount > 0;
+  } else if (isRust || isCSharp || isKotlin || isJava || isSwift || isDart || isCCpp) {
     const srcCode = fs.readFileSync(filePath, 'utf-8');
     const targetLanguage = isRust
       ? 'rust'
@@ -205,32 +294,49 @@ export function protectFile(filePath: string, outPath?: string, options?: CliPro
       ...options,
       targetLanguage
     });
-    fs.writeFileSync(destination, result.code, 'utf-8');
-    return { transformed: result.transformedCount > 0 };
-  }
-
-  if (isPython) {
+    outBytes = result.code;
+    transformed = result.transformedCount > 0;
+  } else if (isPython) {
     const pyCode = fs.readFileSync(filePath, 'utf-8');
     const result = protectPython(pyCode, options);
-    fs.writeFileSync(destination, result.code, 'utf-8');
-    return { transformed: result.transformedCount > 0 };
+    outBytes = result.code;
+    transformed = result.transformedCount > 0;
+  } else {
+    const code = fs.readFileSync(filePath, 'utf-8');
+    const result = protect(code, options);
+    outBytes = result.code;
+    transformed = result.transformedCount > 0;
   }
 
-  const code = fs.readFileSync(filePath, 'utf-8');
-  const result = protect(code, options);
-  fs.writeFileSync(destination, result.code, 'utf-8');
-  return { transformed: result.transformedCount > 0 };
+  if (typeof outBytes === 'string') {
+    fs.writeFileSync(destination, outBytes, 'utf-8');
+  } else {
+    fs.writeFileSync(destination, outBytes);
+  }
+
+  if (useCache && cacheDataPath && cacheMetaPath) {
+    try {
+      fs.mkdirSync(path.dirname(cacheDataPath), { recursive: true });
+      if (typeof outBytes === 'string') {
+        fs.writeFileSync(cacheDataPath, outBytes, 'utf-8');
+      } else {
+        fs.writeFileSync(cacheDataPath, outBytes);
+      }
+      fs.writeFileSync(cacheMetaPath, JSON.stringify({ transformed }), 'utf-8');
+    } catch {
+    }
+  }
+
+  return { transformed, cached: false };
 }
 
-export function protectDirectory(
+function collectDirectoryFiles(
   dirPath: string,
   outDir?: string,
-  options?: CliProtectOptions,
-  onProgress?: (info: { index: number; total: number; relPath: string; targetLabel: string; transformed: boolean; durationMs: number }) => void
-): { filesProcessed: number; filesTransformed: number } {
+  options?: CliProtectOptions
+): string[] {
   const candidateFiles: string[] = [];
   const resolvedOutDir = outDir ? path.resolve(outDir) : null;
-  const dryRun = Boolean(options?.dryRun);
 
   function collect(currentDir: string) {
     const entries = fs.readdirSync(currentDir, { withFileTypes: true });
@@ -262,9 +368,24 @@ export function protectDirectory(
   }
 
   collect(dirPath);
+  return candidateFiles;
+}
+
+export function protectDirectory(
+  dirPath: string,
+  outDir?: string,
+  options?: CliProtectOptions,
+  onProgress?: (info: { index: number; total: number; relPath: string; targetLabel: string; transformed: boolean; durationMs: number; cached?: boolean }) => void
+): { filesProcessed: number; filesTransformed: number; cacheHits?: number } {
+  const candidateFiles = collectDirectoryFiles(dirPath, outDir, options);
+  const dryRun = Boolean(options?.dryRun);
+  const effectiveOpts: CliProtectOptions | undefined = options?.cache
+    ? { ...options, cacheDir: options.cacheDir || path.join(dirPath, '.syferit-cache') }
+    : options;
 
   let filesProcessed = 0;
   let filesTransformed = 0;
+  let cacheHits = 0;
   const total = candidateFiles.length;
 
   for (const fullPath of candidateFiles) {
@@ -285,10 +406,13 @@ export function protectDirectory(
       continue;
     }
     const t0 = Date.now();
-    const res = protectFile(fullPath, destination, options);
+    const res = protectFile(fullPath, destination, effectiveOpts);
     const durationMs = Date.now() - t0;
     if (res.transformed) {
       filesTransformed++;
+    }
+    if (res.cached) {
+      cacheHits++;
     }
     if (onProgress) {
       onProgress({
@@ -297,10 +421,92 @@ export function protectDirectory(
         relPath,
         targetLabel: getTargetLabel(fullPath),
         transformed: res.transformed,
-        durationMs
+        durationMs,
+        cached: res.cached
       });
     }
   }
 
-  return { filesProcessed, filesTransformed };
+  return { filesProcessed, filesTransformed, cacheHits };
 }
+
+export async function protectDirectoryParallel(
+  dirPath: string,
+  outDir?: string,
+  options?: CliProtectOptions
+): Promise<{ filesProcessed: number; filesTransformed: number; cacheHits: number; workersUsed: number }> {
+  const candidateFiles = collectDirectoryFiles(dirPath, outDir, options);
+  if (options?.dryRun || candidateFiles.length < 4 || !isMainThread) {
+    const res = protectDirectory(dirPath, outDir, options);
+    return {
+      filesProcessed: res.filesProcessed,
+      filesTransformed: res.filesTransformed,
+      cacheHits: res.cacheHits ?? 0,
+      workersUsed: 1
+    };
+  }
+
+  const currentModulePath = fileURLToPath(import.meta.url);
+  if (!currentModulePath.endsWith('.js')) {
+    const res = protectDirectory(dirPath, outDir, options);
+    return {
+      filesProcessed: res.filesProcessed,
+      filesTransformed: res.filesTransformed,
+      cacheHits: res.cacheHits ?? 0,
+      workersUsed: 1
+    };
+  }
+
+  const effectiveOpts: CliProtectOptions = options?.cache
+    ? { ...options, cacheDir: options.cacheDir || path.join(dirPath, '.syferit-cache') }
+    : (options ?? {});
+  const workerCount = Math.min(4, Math.max(2, os.cpus().length - 1), candidateFiles.length);
+  const buckets: Array<Array<{ src: string; dest: string }>> = Array.from({ length: workerCount }, () => []);
+  candidateFiles.forEach((fullPath, idx) => {
+    const relPath = path.relative(dirPath, fullPath);
+    const dest = outDir ? path.join(outDir, relPath) : fullPath;
+    buckets[idx % workerCount]!.push({ src: fullPath, dest });
+  });
+
+  const workerResults = await Promise.all(
+    buckets.map(
+      tasks =>
+        new Promise<{ filesProcessed: number; filesTransformed: number; cacheHits: number }>((resolve, reject) => {
+          const w = new Worker(currentModulePath, {
+            workerData: { syferitWorker: true, tasks, options: effectiveOpts }
+          });
+          w.once('message', msg => resolve(msg));
+          w.once('error', reject);
+        })
+    )
+  );
+
+  let filesProcessed = 0;
+  let filesTransformed = 0;
+  let cacheHits = 0;
+  for (const r of workerResults) {
+    filesProcessed += r.filesProcessed;
+    filesTransformed += r.filesTransformed;
+    cacheHits += r.cacheHits;
+  }
+  return { filesProcessed, filesTransformed, cacheHits, workersUsed: workerCount };
+}
+
+if (!isMainThread && (workerData as any)?.syferitWorker === true && parentPort) {
+  const { tasks, options } = workerData as {
+    tasks: Array<{ src: string; dest: string }>;
+    options: CliProtectOptions;
+  };
+  let filesProcessed = 0;
+  let filesTransformed = 0;
+  let cacheHits = 0;
+  for (const task of tasks) {
+    filesProcessed++;
+    const res = protectFile(task.src, task.dest, options);
+    if (res.transformed) filesTransformed++;
+    if (res.cached) cacheHits++;
+  }
+  parentPort.postMessage({ filesProcessed, filesTransformed, cacheHits });
+}
+
+export * from './audit/index.js';

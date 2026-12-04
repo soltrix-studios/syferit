@@ -7,7 +7,7 @@
 <h1 align="center">@syferit/core</h1>
 
 <p align="center">
-  <strong>Core AST Transformation, RNS-ARX Entanglement &amp; Polymorphic Micro-VM Engine (v2.0.0)</strong><br>
+  <strong>Core AST Transformation, RNS-ARX Entanglement &amp; Polymorphic Micro-VM Engine (v2.2.0)</strong><br>
   <em>&ldquo;Don&apos;t Just Ship it. Syferit.&rdquo;</em>
 </p>
 
@@ -26,28 +26,28 @@ npm i @syferit/core
 ```typescript
 import { protect, SyferitEngine } from '@syferit/core';
 
+// Default zero-leak protection (100% Free & uncapped, no license key needed)
 const result = protect('function verifyLicense(key) { return key === 0x4B3A; }', {
-  preset: 'v2-quantum-rns',
-  domainProfile: 'security'
+  preset: 'max'
 });
 
 console.log(result.code);
 
-// Reusable engine instance
+// Pro/Enterprise (`white-label` entitlement via `SYFERIT_LICENSE_KEY` or `licenseKey`)
 const engine = new SyferitEngine({
-  preset: 'v2-quantum-rns',
-  rnsArxEntanglement: true,
-  dynamicDispatch: true,
-  domainProfile: 'fintech'
+  preset: 'max',
+  licenseKey: process.env.SYFERIT_LICENSE_KEY,
+  watermark: 'Proprietary to Acme Corp. All rights reserved.' // Or stealth: true for anonymous output
 });
 const hardened = engine.transform(sourceCode, 'pricing.ts');
 ```
 
 ## Features
 
+- **Zero-Leak Out-of-the-Box Protection:** Strips readable user variables, built-in APIs (`Math.imul`, `Date.now`, `TextDecoder`, etc.), and internal tags (`_rns_`, `_vm_`, `SEAL_*`) across every preset while keeping legacy `domainProfile` aliases silently supported.
 - **v2.0 RNS-ARX & Point-Function Branching:** Splits secret constants across non-linear modular channels and defeats SMT solvers (Microsoft Z3, Bitwuzla).
 - **Polymorphic Micro-VM & Cyclic Control Flow:** Compiles sensitive values into per-build synthetic bytecode with zero static call edges.
-- **100% Functional Equivalence & Zero Runtime Dependencies:** Executes 100% locally at build time with sub-millisecond hot-path overhead.
+- **Custom Watermarks, Stealth & 100% Equivalence:** Welds either the default Soltrix/DMCA attribution, a custom `watermark`, or an anonymous `stealth: true` nonce directly into runtime key derivation with zero runtime dependencies.
 
 ## Documentation & Support
 

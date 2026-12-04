@@ -1,6 +1,6 @@
 {
   "name": "@syferit/cli",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "description": "Universal command-line tool for Syferit code protection",
   "author": "Soltrix Studios",
   "license": "Apache-2.0",
@@ -22,13 +22,19 @@
     "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\""
   },
   "dependencies": {
-    "@syferit/core": "^2.1.1",
-    "@syferit/wasm": "^2.1.1",
-    "@syferit/llvm": "^2.1.1",
-    "@syferit/python": "^2.1.1",
-    "commander": "^13.1.0"
+    "@babel/parser": "^7.26.9",
+    "@babel/traverse": "^7.26.9",
+    "@babel/types": "^7.26.9",
+    "@syferit/core": "^2.2.0",
+    "@syferit/wasm": "^2.2.0",
+    "@syferit/llvm": "^2.2.0",
+    "@syferit/python": "^2.2.0",
+    "commander": "^13.1.0",
+    "tree-sitter-wasms": "^0.1.13",
+    "web-tree-sitter": "0.20.8"
   },
   "devDependencies": {
+    "@types/babel__traverse": "^7.20.6",
     "@types/node": "^22.13.4"
   },
   "repository": {

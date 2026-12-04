@@ -52,7 +52,7 @@ export function withSyferit(
         config.plugins.push(
           new SyferitWebpackPlugin({
             mode: 'production',
-            preset: syferitOptions.preset ?? 'v2-quantum-rns',
+            preset: syferitOptions.preset ?? 'max',
             rnsArxEntanglement: syferitOptions.rnsArxEntanglement,
             domainProfile: syferitOptions.domainProfile ?? 'saas',
             seed: syferitOptions.seed ?? null,

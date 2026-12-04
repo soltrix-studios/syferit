@@ -7,7 +7,7 @@
 <h1 align="center">@syferit/vite-plugin</h1>
 
 <p align="center">
-  <strong>Zero-Config Build Plugin for Vite, Nuxt, Svelte, and Astro (v2.0.0)</strong><br>
+  <strong>Zero-Config Build Plugin for Vite, Nuxt, Svelte, and Astro (v2.2.0)</strong><br>
   <em>&ldquo;Don&apos;t Just Ship it. Syferit.&rdquo;</em>
 </p>
 
@@ -32,9 +32,12 @@ export default defineConfig({
   plugins: [
     syferit({
       mode: 'production',
-      preset: 'v2-quantum-rns',
+      preset: 'max',
       dynamicDispatch: true,
-      domainProfile: 'saas'
+      include: ['src/**/*.ts'],
+      exclude: [/vendor/],
+      chunkLevel: true
+      // stealth: true // Optional Pro/Enterprise (`white-label` via `SYFERIT_LICENSE_KEY`)
     })
   ]
 });
@@ -42,7 +45,8 @@ export default defineConfig({
 
 ## Features
 
-- **v2.0 RNS-ARX & Micro-VM Hardening:** Automatically protects emitted JS/TS chunks and `.wasm` assets during `vite build` with live terminal progress receipts.
+- **v2.2.0 Core & Wasm Hardening:** Automatically protects emitted JS/TS modules and `.wasm` assets during `vite build` with runtime-coupled keys, switch CFF, stealth sections, and offline `sealing`.
+- **Granular `include` / `exclude` & `chunkLevel` Mode:** Target exact source globs/regexes during `transform`, or harden emitted Rollup chunks at bundle finalization via `chunkLevel: true` (`renderChunk`).
 - **Instant Dev HMR:** Automatically bypasses transformations in development mode (`vite dev`).
 - **Zero Runtime Dependencies:** Ships compiled code with 100% deterministic equivalence.
 

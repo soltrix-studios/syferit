@@ -8,12 +8,13 @@ Syferit is an advanced, build-time code protection framework created by Soltrix 
 ### How does Syferit differ from traditional minifiers and obfuscators?
 Traditional tools were built a decade ago to make code difficult for *human eyes* to read. Modern AI-assisted tools do not read code like humans; they analyze execution patterns, dependency graphs, and structural data flow. Syferit is engineered from the ground up to counteract both automated cognitive analysis and human symbolic reverse engineering, ensuring that your application's proprietary logic cannot be easily mapped, inverted, or recreated.
 
-### What is new in Syferit v2.0?
-While Syferit v1.x neutralized autonomous AI reverse-engineering agents, **Syferit v2.0** introduces advanced countermeasures against skilled human analysts and automated constraint solvers (such as Microsoft Z3 and Bitwuzla):
-* **Non-Linear Residue Constant Splitting:** Secret constants never exist in memory or registers as contiguous 32-bit values; they are dynamically reconstructed piecewise at the point of use.
-* **SMT-Hard Cryptographic Point-Function Branching:** Replaces linear reversible comparisons with non-linear point functions that trigger exponential clause growth in symbolic execution engines.
-* **Polymorphic Micro-VM Virtualization & Cyclic Dispatch:** Compiles sensitive operations into per-build synthetic bytecode evaluated by an inline stack micro-interpreter.
-* **Standalone Native Binaries:** Distributed as native executables (`syferit.exe` for Windows, `syferit` for Linux/macOS) in addition to npm packages, enabling seamless integration into native C/C++, Rust, Python, and WebAssembly pipelines.
+### What is new in Syferit v2.2.0?
+Building on v2.0's non-linear residue entanglement and Micro-VM virtualization, **Syferit v2.2.0** adds deep de-hardening resistance, full polyglot AST parity, and a built-in resilience auditor:
+* **JS/TS v2.2.0 Hardening (`@syferit/core`):** Runtime-coupled key derivation, zero-offset literal elimination, key-coupled XOR switch `controlFlowFlattening`, wired `DynamicDispatcher`, `stealth` identifiers, and offline `sealing` (`allowedDomains`, `expiresAt`, `licenseToken`, `expectedLicenseHash`), verified at `< 0.05ms` hot-path overhead.
+* **WebAssembly Enclaves (`@syferit/wasm`):** Section 8 (`Start`) `$__init_enclave` key initialization, keyed 3-state `br_table` CFG loops, key-coupled polymorphic MBA, `stealth` custom sections, and host-coupled `importKeyGlobal`.
+* **10-Target Polyglot & Python Parity (`@syferit/llvm`, `@syferit/python`):** Inside-function AST span targeting, `volatile` barriers, key-coupled 5-variable MBA, encrypted hex arrays, `stealth` mode, and offline `sealing` across Python, LLVM IR, C, C++, Rust, C#, Kotlin, Java, Swift, and Dart.
+* **Built-In Security Auditor (`syferit audit`):** Offline `web-tree-sitter` polyglot auditing (`CRACKED`, `WEAK`, `MODERATE`, `HARDENED`) with redacted secret scanning, client-trust checks, source-map checks, and `--ci --min-score` / `--fail-on-critical` gates.
+* **Faster Builds & Vite Granularity:** SHA-256 `.syferit-cache/` incremental builds, `worker_threads` parallel directory hardening, and real `include` / `exclude` / `chunkLevel` support in `@syferit/vite-plugin`.
 
 ---
 
@@ -53,13 +54,23 @@ export default defineConfig({
 });
 ```
 
-### Can I protect only specific proprietary functions instead of the whole bundle?
-**Yes.** Syferit supports selective protection directives so you can focus hardening directly on your core proprietary algorithms (such as custom rendering engines, pricing calculations, or patented data workflows):
+### Can I protect only specific functions or skip hot paths?
+**Yes.** Syferit supports three function-level pragmas so you can target proprietary algorithms cleanly while keeping latency-critical loops at full speed:
 
 ```ts
-// @syferit-protect
+// @syferit-protect (opt in specific sensitive routines)
 export function calculateProprietaryMetric(inputs: DataPayload): number {
-  // Syferit applies specialized hardening to this routine
+  return inputs.weight * 42;
+}
+
+// @syferit-ignore (skip 60 FPS hot-path rendering or animation callbacks)
+export function tickFrame(dt: number): number {
+  return dt * 0.016;
+}
+
+// @syferit-max (force RNS-ARX, Micro-VM & switch CFF on critical license logic)
+export function validateEntitlement(token: string): boolean {
+  return token.length > 16;
 }
 ```
 
@@ -90,7 +101,7 @@ Syferit supports every workflow out of the box:
   * **Windows (PowerShell):** `irm https://syferit.soltrixstudios.com/install.ps1 | iex`
   * **macOS & Linux:** `curl -fsSL https://syferit.soltrixstudios.com/install.sh | sh`
 * **Manual Binary Download + Guided Setup:** Download `syferit.exe` (Windows) or `syferit` (macOS/Linux) from [GitHub Releases](https://github.com/soltrix-studios/syferit/releases/latest). Double-clicking `syferit.exe` on Windows (or running `./syferit setup` / `.\syferit.exe setup`) prompts you to automatically install it into `~/.syferit/bin` and add it to your system `PATH`.
-* **Portable Zero-PATH Usage (Run As-Is):** Run directly from any folder without editing `PATH` via `.\syferit.exe protect ./dist --preset v2-quantum-rns` (Windows) or `chmod +x ./syferit && ./syferit protect ./dist --preset v2-quantum-rns` (macOS/Linux).
+* **Portable Zero-PATH Usage (Run As-Is):** Run directly from any folder without editing `PATH` via `.\syferit.exe protect ./dist --preset max` (Windows) or `chmod +x ./syferit && ./syferit protect ./dist --preset max` (macOS/Linux).
 * **Seamless Updates:** Syferit checks for updates silently in the background once every 24 hours without pausing builds. Whenever a new version is released, run `syferit upgrade` to update in-place automatically.
 
 ---

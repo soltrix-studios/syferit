@@ -7,7 +7,7 @@
 <h1 align="center">@syferit/benchmarks</h1>
 
 <p align="center">
-  <strong>Token Burn Multiplier (TBM) &amp; SMT Solver Hardness Evaluation Suite (v2.0.0)</strong><br>
+  <strong>Token Burn Multiplier (TBM) &amp; SMT Solver Hardness Evaluation Suite (v2.2.0)</strong><br>
   <em>&ldquo;Don&apos;t Just Ship it. Syferit.&rdquo;</em>
 </p>
 

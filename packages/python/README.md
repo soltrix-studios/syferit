@@ -7,7 +7,7 @@
 <h1 align="center">@syferit/python</h1>
 
 <p align="center">
-  <strong>Python 3 Code Defense &amp; Dynamic S-Box Keystream Engine (v2.0.0)</strong><br>
+  <strong>Python 3 Code Defense &amp; Dynamic S-Box Keystream Engine (v2.2.0)</strong><br>
   <em>&ldquo;Don&apos;t Just Ship it. Syferit.&rdquo;</em>
 </p>
 
@@ -27,8 +27,7 @@ npm i -D @syferit/python
 import { protectPython, PythonTransformer } from '@syferit/python';
 
 const transformer = new PythonTransformer({
-  preset: 'v2-quantum-rns',
-  domainProfile: 'security',
+  preset: 'max',
   encryptStrings: true
 });
 

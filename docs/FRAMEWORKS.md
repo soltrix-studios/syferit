@@ -25,7 +25,7 @@ const nextConfig = {
 
 // Automatically activates on production builds
 export default withSyferit(nextConfig, {
-  domainProfile: 'saas',
+  preset: 'max',
   seed: null // Fresh CSPRNG UUIDv4 per build
 });
 ```
@@ -67,7 +67,7 @@ export default {
   mode: 'production',
   plugins: [
     new SyferitWebpackPlugin({
-      domainProfile: 'fintech',
+      preset: 'max',
       seed: null
     })
   ]
@@ -145,8 +145,14 @@ jobs:
         run: npm run build
 
       - name: Syferit Code Protection
-        run: npx @syferit/cli protect ./dist --mode production
+        run: npx @syferit/cli protect ./dist --preset max
+
+      - name: Syferit Resilience Audit Gate
+        run: npx @syferit/cli audit ./dist --ci --min-score 80 --fail-on-critical
 
       - name: Deploy Artifacts
         run: npm run deploy
 ```
+
+> [!TIP]
+> For Vite, Nuxt 3, SvelteKit, and Astro builds, `@syferit/vite-plugin` also supports `include`, `exclude`, `chunkLevel: true` (`renderChunk()`), `stealth: true`, `watermark`, and `sealing` directly inside plugin options.

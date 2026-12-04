@@ -7,7 +7,7 @@
 <h1 align="center">@syferit/next</h1>
 
 <p align="center">
-  <strong>Next.js Compiler Adapter for Client-Side Bundle Defense (v2.0.0)</strong><br>
+  <strong>Next.js Compiler Adapter for Client-Side Bundle Defense (v2.2.0)</strong><br>
   <em>&ldquo;Don&apos;t Just Ship it. Syferit.&rdquo;</em>
 </p>
 
@@ -33,8 +33,7 @@ const nextConfig = {
 };
 
 export default withSyferit(nextConfig, {
-  preset: 'v2-quantum-rns',
-  domainProfile: 'saas',
+  preset: 'max',
   exclude: [/node_modules/, /vendor/]
 });
 ```

@@ -24,14 +24,17 @@ The fastest and most secure way to protect Python code is using the universal Sy
 
 ```bash
 # Zero-install execution via npx (protect a single Python module)
-npx @syferit/cli protect app.py -o app_protected.py --preset hardened
+npx @syferit/cli protect app.py -o app_protected.py --preset max
 
 # Protect an entire directory or package recursively
-npx @syferit/cli protect ./src -o ./dist --preset maximum
+npx @syferit/cli protect ./src -o ./dist --preset max
+
+# Audit protected Python modules offline before packaging
+npx @syferit/cli audit ./dist --ci --min-score 80
 
 # Global terminal installation
 npm install -g @syferit/cli
-syferit protect ./src -o ./dist --preset maximum
+syferit protect ./src -o ./dist --preset max
 ```
 
 ### CLI Command Reference
@@ -40,9 +43,14 @@ syferit protect ./src -o ./dist --preset maximum
 | :--- | :--- | :--- |
 | `target` or `-t, --target` | Path to `.py` file or directory to protect | *(Required)* |
 | `-o, --out, --output` | Destination output file or directory | *(In-place overwrite)* |
-| `--preset` | Defense intensity: `standard`, `hardened`, `maximum`, or `v2-quantum-rns` | `'hardened'` |
-| `-d, --domain, -p, --profile` | Anti-fingerprinting domain dictionary: `saas`, `fintech`, `security`, `gaming` | `'saas'` |
+| `--preset` | Defense intensity: `max` or `standard` (legacy aliases `hardened`, `maximum`, `v2-quantum-rns` accepted) | `'max'` |
+| `-w, --watermark <text>` | *(Pro/Enterprise `SYFERIT_LICENSE_KEY`)* Custom tamper-proof copyright/compliance watermark welded into runtime math | *(Default attribution)* |
+| `-d, --domain, -p, --profile` | Optional legacy domain profile alias (`saas`, `fintech`, `security`, `gaming`; no longer required) | *(Optional)* |
 | `-s, --seed` | Deterministic seed integer or string (for reproducible builds) | *(Auto-generated UUIDv4)* |
+| `-e, --exclude <patterns...>` | Exclude folder or glob patterns from processing | `[]` |
+| `--no-cache` | Disable `.syferit-cache` incremental SHA-256 cache | `false` |
+| `--stealth` | *(Pro/Enterprise `SYFERIT_LICENSE_KEY`)* Remove default Soltrix/Syferit attribution watermark completely | `false` |
+| `--dry-run` | Preview matched files without writing changes | `false` |
 
 ---
 
@@ -98,14 +106,16 @@ npm install -D @syferit/python
 
 ```typescript
 import fs from 'node:fs';
-import { PythonTransformer } from '@syferit/python';
+import { protectPython } from '@syferit/python';
 
-const transformer = new PythonTransformer({
-  preset: 'hardened',
-  domainProfile: 'security'
+const result = protectPython(fs.readFileSync('engine.py', 'utf-8'), {
+  preset: 'max',
+  // stealth: true, // Optional Pro/Enterprise (`white-label` via `SYFERIT_LICENSE_KEY`)
+  sealing: {
+    expiresAt: '2027-12-31T23:59:59Z',
+    expectedLicenseHash: 'sha256-of-license-token'
+  }
 });
-
-const result = transformer.transform(fs.readFileSync('engine.py', 'utf-8'));
 fs.writeFileSync('dist/engine.py', result.code);
 ```
 
@@ -146,8 +156,8 @@ The static call edge disappears completely from the AST, blinding AI decompilers
 ### 2. Runtime String Literal Shielding
 String literals (API endpoints, secret keys, license tags, database table names) never appear in plaintext in the file or bytecode. They are stored as encrypted byte arrays in an enclave matrix and dynamically resolved in-memory during function execution.
 
-### 3. Multi-Ring Constant Entanglement & Arithmetic Masking
-Integer constants and arithmetic operations are converted into mathematically equivalent non-linear expressions bound to the function's runtime salt vector:
+### 3. Multi-Ring Constant Entanglement, 5-Variable MBA & Runtime Barriers
+Integer constants and arithmetic operations are converted into key-coupled 5-variable Mixed Boolean-Arithmetic (MBA) expressions and runtime-anchored invariants that resist constant folding and AST simplification:
 ```python
 # Before:
 base_rate = 500
@@ -156,11 +166,11 @@ base_rate = 500
 base_rate = 38624 ^ (_state & 65535 ^ 26329)
 ```
 
-### 4. Execution Graph Decoy Invariants
-Function entry gates are guarded by non-linear algebraic control structures. This renders automated symbolic execution and control-flow inversion computationally intractable while executing in $O(1)$ at native CPU speed.
+### 4. Execution Graph Decoy Invariants, Stealth & Offline Sealing
+Function entry gates are guarded by non-linear algebraic control structures, optional `stealth: true` randomized hash parameters and identifiers, and offline `sealing` (`expiresAt`, `licenseToken`, `expectedLicenseHash`, `licenseKeyEnv`).
 
 ### 5. Statutory Trade-Secret Inoculation & Tamper Resistance
-Syferit injects statutory compliance and trade-secret attestation headers (under 17 U.S.C. § 1201 and 18 U.S.C. § 1836). The attestation string is cryptographically bound to the key derivation function: **if an attacker edits or removes the notice, the key derivation breaks and execution halts immediately.**
+When `stealth` is disabled, Syferit injects statutory compliance and trade-secret attestation headers (under 17 U.S.C. § 1201 and 18 U.S.C. § 1836) bound directly into key derivation so stripping the header halts execution deterministically.
 
 ### 6. Zero Runtime Dependencies
 Protected Python files run natively in **Python 3.9, 3.10, 3.11, 3.12, and 3.13** using only standard library built-ins. No external packages, wheels, or C extensions are needed by the end user.
@@ -172,7 +182,7 @@ Protected Python files run natively in **Python 3.9, 3.10, 3.11, 3.12, and 3.13*
 ### 1. PyInstaller / Executable Bundlers
 1. Harden your Python source tree:
    ```bash
-   syferit protect src/ -o src_protected/ --preset maximum
+   syferit protect src/ -o src_protected/ --preset max
    ```
 2. Build your standalone binary from the protected tree:
    ```bash
@@ -191,7 +201,7 @@ RUN pip install --no-cache-dir -r requirements.txt syferit
 
 # Copy source and protect before distribution
 COPY src/ ./src/
-RUN syferit protect src/ -o /app/dist/ --preset hardened && rm -rf src/
+RUN syferit protect src/ -o /app/dist/ --preset max && rm -rf src/
 
 CMD ["python", "/app/dist/main.py"]
 ```

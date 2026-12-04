@@ -7,7 +7,7 @@
 <h1 align="center">@syferit/electron</h1>
 
 <p align="center">
-  <strong>Desktop App Defense, ASAR Hardening &amp; IPC Decoy Boundaries (v2.0.0)</strong><br>
+  <strong>Desktop App Defense, ASAR Hardening &amp; IPC Decoy Boundaries (v2.2.0)</strong><br>
   <em>&ldquo;Don&apos;t Just Ship it. Syferit.&rdquo;</em>
 </p>
 
@@ -29,8 +29,7 @@ import { protectElectronApp } from '@syferit/electron';
 const summary = protectElectronApp({
   appDir: './build/unpacked-app',
   hardenIpc: true,
-  preset: 'v2-quantum-rns',
-  domainProfile: 'security'
+  preset: 'max'
 });
 
 console.log(`Hardened ${summary.filesTransformed} Electron files.`);

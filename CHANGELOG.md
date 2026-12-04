@@ -5,6 +5,31 @@ All notable changes to the Syferit Code Protection Framework will be documented 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2026-12-03
+
+### Added
+- **Read-Only Security Auditor (`syferit audit`)**: Added full offline static analysis, vulnerability scoring (`0-100` across `CRACKED`, `WEAK`, `MODERATE`, `HARDENED`), redacted secret detection, client-trust scanning, source-map leakage checks, and CI gating (`--ci`, `--min-score`, `--fail-on-critical`, `--json`, `-e/--exclude`) in `@syferit/cli`.
+- **Bundled Polyglot Tree-sitter Support**: Integrated offline `web-tree-sitter@0.20.8` + `tree-sitter-wasms` ABI-14 parsing across `python`, `c`, `cpp`, `rust`, `csharp`, `java`, `kotlin`, and `swift` (with structural parity for `dart`).
+- **Offline Ed25519 Licensing Backbone (`packages/core/src/licensing`)**: Added 100% offline cryptographic license verification (`SYF1.<payload>.<signature>`, `verifyLicenseKey`, `getLicenseStatus`, `hasEntitlement`, `requireEntitlement`) with entitlement support (`white-label`, `syfmap-decoder`, `compliance-reports`, `private-dialect`), silent uncapped Free execution, `white-label` enforcement on `--stealth` / `--watermark`, and `syferit license status` / `verify` CLI commands.
+- **JS/TS v2.2.0 Hardening (`@syferit/core`)**: Added 64-bit dual-key ChaCha-ARX state derivation (`keyVal`, `keyVal2`), per-call 32-bit ChaCha-ARX Micro-VM masks, 4-byte ChaCha-ARX block re-keying for encrypted S-Box strings, non-invertible quadratic sealing avalanche with 12-bit XOR tag verification, `RegExpLiteral` encryption via stripped `RegExp`, ES6 literal default parameter hoisting, base-class constructor hardening, key-coupled XOR switch `controlFlowFlattening`, wired `DynamicDispatcher`, Pro/Enterprise `stealth` mode and math-welded `watermark`, offline `sealing`, and function pragmas (`// @syferit-ignore`, `// @syferit-max`).
+- **Out-of-the-Box Leak Elimination & Built-In API Footprint Stripping (`stripFootprints`)**: Added `FootprintStripper` in `@syferit/core` (enabled by default across all presets) with Stage A opaque identifier mangling (`locals`, positional parameters, and synthesized helpers) and `MemberExpression.enter` direct cached static-method aliases (`Math.imul`, `Math.round`, `String.fromCharCode`, `Date.now`, `performance.now`, `Reflect.has`, `Error`, `Uint8Array`, `TextDecoder`, `JSON`, `WebAssembly`, `.charCodeAt`, `.map`, `.push`, `.pop`, `.length`, `.invoke`, and `typeof` strings), plus removed MIMIC user-identifier harvesting and `_rns_`/`_vm_`/`__syferitDispatch_`/`__syferitIPC_`/`SEAL_*` tactical strings from default builds.
+- **WebAssembly Hardening Upgrades (`@syferit/wasm`)**: Added `stealth` custom section naming, mutable `i32` global + Section 8 (`Start`) `$__init_enclave`, 3-state `br_table` dispatcher loop, key-coupled polymorphic MBA, and `importKeyGlobal` (`"env"."__rx_seed"` + `runtimeSeed`).
+- **Polyglot Parity Across All 10 Targets (`@syferit/python`, `@syferit/llvm`)**: Added `packages/llvm/src/astHelper.ts` for inside-function AST span targeting, `stealth` mode, offline `sealing`, volatile barriers, key-coupled 5-variable MBA, and encrypted hex arrays across `.py`, `.ll`, `.c`, `.cpp`, `.rs`, `.cs`, `.kt`, `.java`, `.swift`, and `.dart`.
+- **CLI Build Cache & Parallel Workers (`@syferit/cli`)**: Added SHA-256 `.syferit-cache/` (`cache`, `cacheDir`, `--no-cache`), `--stealth`, `-w`/`--watermark`, and `worker_threads`-backed `protectDirectoryParallel`.
+- **Vite Filtering & Chunk Mode (`@syferit/vite-plugin`)**: Added `include` / `exclude` pattern filtering and `chunkLevel: true` (`renderChunk()`) support.
+- **Polyglot Compiler CI Verification**: Added `scripts/verify-polyglot-compilers.mjs` and `.github/workflows/verify-languages.yml`.
+
+### Changed
+- Rebuilt embedded WebAssembly core binary (`packages/core/src/wasm/hardenedBinary.ts`, `5,548` bytes, `f0`..`f9`) using the v2.2.0 `@syferit/wasm` protections.
+- Simplified protection presets across Core, CLI, Bundler Plugins, GitHub Action, and Documentation to `'max'` (default) and `'standard'`, keeping `'hardened'`, `'maximum'`, `'v2-quantum-rns'`, and `domainProfile` (`saas`, `fintech`, `security`, `gaming`) as optional backwards-compatible aliases.
+- Enforced permanent Gate 3 self-audit (`score >= 85`, zero resolved keys, zero crypto signatures) on the self-hardened `@syferit/core` bundle (`93/100 [HARDENED]`, `446.3 KB`), and optimized `jsAttacker.ts` scope evaluation to reuse one lazy `vm.Context` per audited file with `Symbol()`-initialized hoisted declarations to eliminate spurious falsy bit-masking hits.
+
+### Fixed
+- Eliminated statically foldable tautologies (`_arx - _arx`, `sub %x, %x`, `+ 0` zero-offsets) across JS/TS, Wasm, Python, LLVM IR, and native source generators.
+- Fixed multi-string quote spanning in native source transformation using AST-guided span boundaries so adjacent literals inside single statements stay syntactically valid when compiled with `csc`, `gcc`, `rustc`, and sibling toolchains.
+- Fixed `FootprintStripper` visitor ordering (`MemberExpression.enter` before global `Identifier` substitution) so cached static functions execute directly (~2.7x faster hot paths) without repeated bracket lookups.
+- Hardened offline `sealing` and parameter handling in `@syferit/core` via runtime-key-coupled error/env-key decoding, split `expiresAt` timestamp checks, odd-multiplied bijective license hash verification, and crash-safe non-numeric parameter coercion.
+
 ## [2.1.1] - 2026-11-25
 
 ### Fixed & Improved

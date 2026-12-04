@@ -32,8 +32,7 @@ import { syferit } from '@syferit/vite-plugin';
 export default defineConfig({
   plugins: [
     syferit({
-      mode: 'production', // Automatically hardens both .js and .wasm assets
-      domainProfile: 'saas'
+      mode: 'production' // Automatically hardens both .js and .wasm assets
     })
   ]
 });
@@ -81,24 +80,25 @@ import { protectWasm } from '@syferit/wasm';
 
 const rawBytes = fs.readFileSync('./build/engine.wasm');
 
-// Apply Syferit binary defense
+// Apply Syferit binary defense (v2.2.0)
 const result = protectWasm(rawBytes, {
-  domainProfile: 'fintech',
-  seed: null // Auto-generates a fresh CSPRNG UUIDv4 per build
+  seed: null, // Auto-generates a fresh CSPRNG UUIDv4 per build
+  // stealth: true, // Optional Pro/Enterprise (`white-label` via `SYFERIT_LICENSE_KEY`)
+  importKeyGlobal: true // Optional: couple key initialization to imported env.__rx_seed i32 global
 });
 
 // Write the protected, spec-compliant binary
 fs.writeFileSync('./dist/engine.wasm', result.binary);
 
-console.log(`Protected: ${result.sectionsProtected} sections hardened.`);
+console.log(`Protected: ${result.sectionsProtected} sections hardened (seed: ${result.runtimeSeed}).`);
 ```
 
 ---
 
 ## 🔒 Key Defensive Capabilities
 
-* **Statutory Trade Secret Inoculation:** Embeds compliant attestation markers compliant with legal trade secret frameworks (including 17 U.S.C. § 1201 and DTSA), triggering safety and compliance guardrails in automated AI coding agents.
-* **Compiler Metadata Scrubbing:** Automatically scrubs revealing debug metadata (`name`, `producers`, and path references) so reverse engineers gain zero reconnaissance clues.
-* **Decoy State Frame Injection:** Synthesizes realistic, domain-specific state verification frames that confound static decompilation graphs.
-* **Bytecode Control-Flow Hardening:** Interleaves runtime-coupled invariant structures and arithmetic transformations into executable code sections, breaking automated functional reconstruction.
+* **Start-Section Runtime Enclave Initialization (v2.2.0):** Replaces static immutable key globals with a mutable `i32` global initialized dynamically by Section 8 (`Start`) `$__init_enclave` logic, optionally coupled to an imported `"env"."__rx_seed"` host global via `importKeyGlobal: true`.
+* **3-State `br_table` Dispatcher & Polymorphic MBA (v2.2.0):** Interleaves keyed 3-state `br_table` control-flow loops and key-coupled Mixed Boolean-Arithmetic (MBA) expressions into executable code sections to resist static CFG reconstruction and constant folding.
+* **Compiler Metadata Scrubbing & Stealth Sections:** Automatically scrubs revealing debug metadata (`name`, `producers`, and path references) and supports `stealth: true` to use randomized custom section names instead of identifiable attribution markers.
+* **Statutory Trade Secret Inoculation:** Optionally injects compliant attestation markers (under 17 U.S.C. § 1201 and DTSA) when `stealth` is `false`.
 * **100% Runtime Compliance:** Protected binaries remain strictly compliant with the W3C WebAssembly Core Specification and execute across all standard runtimes (V8, JavaScriptCore, SpiderMonkey, Wasmtime, Node.js) with zero external runtime dependencies.

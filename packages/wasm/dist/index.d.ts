@@ -5,6 +5,9 @@ export interface WasmProtectionOptions {
   scrambleCustomSections?: boolean;
   poisonWATDisassembly?: boolean;
   domainProfile?: 'saas' | 'fintech' | 'security' | 'gaming';
+  stealth?: boolean;
+  licenseKey?: string;
+  importKeyGlobal?: boolean;
 }
 export interface WasmTransformResult {
   binary: Uint8Array;
@@ -12,6 +15,7 @@ export interface WasmTransformResult {
   inoculationInjected: boolean;
   originalSize: number;
   protectedSize: number;
+  runtimeSeed?: number;
 }
 export declare class SyferitWasmEngine {
   constructor(options?: WasmProtectionOptions);

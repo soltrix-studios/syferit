@@ -7,7 +7,7 @@
 <h1 align="center">@syferit/llvm</h1>
 
 <p align="center">
-  <strong>Native C/C++/Rust, C# (.NET/Unity), Mobile (Android/iOS/Flutter) &amp; LLVM IR Defense Engine (v2.0.0)</strong><br>
+  <strong>Native C/C++/Rust, C# (.NET/Unity), Mobile (Android/iOS/Flutter) &amp; LLVM IR Defense Engine (v2.2.0)</strong><br>
   <em>&ldquo;Don&apos;t Just Ship it. Syferit.&rdquo;</em>
 </p>
 
@@ -35,19 +35,19 @@ import {
 } from '@syferit/llvm';
 
 // 1. Protect LLVM IR (.ll)
-const hardenedIr = protectLlvmIr(rawLlvmIr, { domainProfile: 'fintech' });
+const hardenedIr = protectLlvmIr(rawLlvmIr);
 
 // 2. Protect C / C++ / Rust / Objective-C source files
 const hardenedCpp = protectNativeSource(cppSource, {
-  targetLanguage: 'cpp',
-  domainProfile: 'security'
+  targetLanguage: 'cpp'
+  // stealth: true // Optional Pro/Enterprise (`white-label` via `SYFERIT_LICENSE_KEY`)
 });
 
 // 3. Protect C# (.NET / Unity), Android (Kotlin / Java), iOS (Swift), Flutter (Dart)
-const hardenedCs = protectCSharp(csSource, { domainProfile: 'gaming' });
-const hardenedKt = protectKotlin(kotlinSource, { domainProfile: 'fintech' });
-const hardenedSwift = protectSwift(swiftSource, { domainProfile: 'saas' });
-const hardenedDart = protectDart(dartSource, { domainProfile: 'saas' });
+const hardenedCs = protectCSharp(csSource);
+const hardenedKt = protectKotlin(kotlinSource);
+const hardenedSwift = protectSwift(swiftSource);
+const hardenedDart = protectDart(dartSource);
 ```
 
 ## Features

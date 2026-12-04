@@ -7,7 +7,7 @@
 <h1 align="center">@syferit/wasm</h1>
 
 <p align="center">
-  <strong>WebAssembly Binary Hardener &amp; RNS-ARX Bytecode Transformer (v2.0.0)</strong><br>
+  <strong>WebAssembly Binary Hardener &amp; RNS-ARX Bytecode Transformer (v2.2.0)</strong><br>
   <em>&ldquo;Don&apos;t Just Ship it. Syferit.&rdquo;</em>
 </p>
 
@@ -29,9 +29,9 @@ import { protectWasm, SyferitWasmEngine } from '@syferit/wasm';
 
 const wasmBytes = new Uint8Array(fs.readFileSync('module.wasm'));
 const result = protectWasm(wasmBytes, {
-  domainProfile: 'fintech',
   poisonWATDisassembly: true,
   scrambleCustomSections: true
+  // stealth: true, // Optional Pro/Enterprise (`white-label` via `SYFERIT_LICENSE_KEY` or `licenseKey`)
 });
 
 fs.writeFileSync('module.protected.wasm', result.binary);

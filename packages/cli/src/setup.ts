@@ -128,7 +128,7 @@ export async function runSetup(options: { yes?: boolean; waitBeforeExit?: boolea
       if (!ok) {
         console.log('\n  Skipped PATH registration.');
         console.log('  You can still run Syferit directly from any folder as a portable executable:');
-        console.log(`    "${binaryPath}" protect ./dist --preset v2-quantum-rns\n`);
+        console.log(`    "${binaryPath}" protect ./dist --preset max\n`);
         if (options.waitBeforeExit) await waitForEnter();
         return;
       }
@@ -163,7 +163,7 @@ export async function runSetup(options: { yes?: boolean; waitBeforeExit?: boolea
     if (!ok) {
       console.log('\n  Skipped PATH registration.');
       console.log('  You can still run Syferit directly as a portable executable:');
-      console.log(`    "${binaryPath}" protect ./dist --preset v2-quantum-rns\n`);
+      console.log(`    "${binaryPath}" protect ./dist --preset max\n`);
       return;
     }
   }
@@ -208,7 +208,7 @@ export async function handleNoArgsInteractiveLaunch(): Promise<boolean> {
 
   console.log(`  Syferit v${SYFERIT_VERSION} is installed and ready on your system PATH.\n`);
   console.log('  Quick Commands:');
-  console.log('    syferit protect ./dist --preset v2-quantum-rns   Protect a build directory');
+  console.log('    syferit protect ./dist --preset max              Protect a build directory');
   console.log('    syferit upgrade                                  Self-update to latest release');
   console.log('    syferit setup                                    Re-check PATH registration');
   console.log('    syferit --help                                   Show full CLI reference');
